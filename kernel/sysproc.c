@@ -142,3 +142,16 @@ sys_getprocs(void)
   }
   return count;
 }
+
+uint64
+sys_reboot(void)
+{
+  int cmd;
+  argint(0, &cmd);
+  volatile uint32 *test = (volatile uint32 *)VIRT_TEST;
+  if (cmd == 0)
+    *test = 0x5555; // poweroff
+  else
+    *test = 0x7777; // reset
+  return 0;
+}
