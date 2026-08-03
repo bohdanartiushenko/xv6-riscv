@@ -25,6 +25,8 @@ char *sys_sbrk(int, int);
 int pause(int);
 int uptime(void);
 int sync(void);
+struct pstat;
+int getprocs(struct pstat *, int);
 
 // ulib.c
 int stat(const char *, struct stat *);

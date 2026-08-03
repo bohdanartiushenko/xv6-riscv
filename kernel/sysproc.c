@@ -5,6 +5,7 @@
 #include "memlayout.h"
 #include "spinlock.h"
 #include "proc.h"
+#include "pstat.h"
 #include "vm.h"
 
 uint64
@@ -106,4 +107,38 @@ sys_uptime(void)
   xticks = ticks;
   release(&tickslock);
   return xticks;
+}
+
+uint64
+sys_getprocs(void)
+{
+  uint64 addr;
+  int max;
+  struct proc *p;
+  struct pstat ps;
+  int count = 0;
+
+  argaddr(0, &addr);
+  argint(1, &max);
+
+  extern struct proc proc[];
+
+  for (p = proc; p < &proc[NPROC] && count < max; p++) {
+    acquire(&p->lock);
+    if (p->state != UNUSED) {
+      ps.pid = p->pid;
+      ps.ppid = p->parent ? p->parent->pid : 0;
+      ps.state = p->state;
+      ps.sz = p->sz;
+      safestrcpy(ps.name, p->name, sizeof(ps.name));
+      if (copyout(myproc()->pagetable, addr + count * sizeof(ps),
+                  (char *)&ps, sizeof(ps)) < 0) {
+        release(&p->lock);
+        return -1;
+      }
+      count++;
+    }
+    release(&p->lock);
+  }
+  return count;
 }
