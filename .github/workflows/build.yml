@@ -9,14 +9,13 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    container: docker.io/library/ubuntu:22.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install toolchain
         run: |
-          apt-get update
-          apt-get install -y gcc gcc-riscv64-linux-gnu binutils-riscv64-linux-gnu make perl
+          sudo apt-get install -y gcc-riscv64-linux-gnu binutils-riscv64-linux-gnu
+          rustup target add riscv64gc-unknown-none-elf
 
       - name: Build kernel and userspace
         run: make TOOLPREFIX=riscv64-linux-gnu- kernel/kernel fs.img
@@ -24,10 +23,12 @@ jobs:
   build-macos:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install toolchain
-        run: brew install riscv64-elf-gcc
+        run: |
+          brew install riscv64-elf-gcc
+          rustup target add riscv64gc-unknown-none-elf
 
       - name: Build kernel and userspace
         run: make kernel/kernel fs.img

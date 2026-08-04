@@ -93,6 +93,9 @@ $U/_forktest: $U/forktest.o $(ULIB)
 mkfs/mkfs: mkfs/mkfs.c $K/fs.h $K/param.h
 	gcc -Wno-unknown-attributes -I. -o mkfs/mkfs mkfs/mkfs.c
 
+mkfs/mkfs-usrlocal: mkfs/mkfs-usrlocal.c $K/fs.h $K/param.h
+	gcc -Wno-unknown-attributes -I. -o mkfs/mkfs-usrlocal mkfs/mkfs-usrlocal.c
+
 # Prevent deletion of intermediate files, e.g. cat.o, after first build, so
 # that disk image changes after first build are persistent until clean.  More
 # details:
@@ -101,9 +104,28 @@ mkfs/mkfs: mkfs/mkfs.c $K/fs.h $K/param.h
 
 ULIB_SRC = $U/ulib.c $U/usys.S $U/printf.c $U/umalloc.c
 UPROGS = $(patsubst $U/%.c,$U/_%,$(filter-out $(ULIB_SRC),$(wildcard $U/*.c)))
+USRLOCAL_C = $(wildcard $U/usr/local/bin/*.c)
+USRLOCAL_CBIN = $(patsubst $U/usr/local/bin/%.c,$U/usr/local/bin/_%,$(USRLOCAL_C))
+RUST_SRC = $(filter-out $U/usr/local/bin/xv6.rs,$(wildcard $U/usr/local/bin/*.rs))
+RUST_BIN = $(patsubst $U/usr/local/bin/%.rs,$U/usr/local/bin/_%,$(RUST_SRC))
 
-fs.img: mkfs/mkfs README $(UPROGS)
+$U/usr/local/bin/_%: $U/usr/local/bin/%.c $(ULIB)
+	$(CC) $(CFLAGS) -c -o $U/usr/local/bin/$*.o $<
+	$(LD) $(LDFLAGS) -T $U/user.ld -o $@ $U/usr/local/bin/$*.o $(ULIB)
+
+$U/usr/local/bin/_%: $U/usr/local/bin/%.rs $(ULIB)
+	rustc --target riscv64gc-unknown-none-elf --edition 2021 \
+		-C opt-level=s -C no-redzone=yes \
+		-C linker=$(LD) \
+		-C link-arg=--defsym -C link-arg=puts=printf \
+		-C link-arg=-z -C link-arg=max-page-size=4096 \
+		-C link-arg=-T -C link-arg=$U/user.ld \
+		-C link-arg=$U/ulib.o -C link-arg=$U/usys.o -C link-arg=$U/printf.o -C link-arg=$U/umalloc.o \
+		-o $@ $<
+
+fs.img: mkfs/mkfs mkfs/mkfs-usrlocal README $(UPROGS) $(USRLOCAL_CBIN) $(RUST_BIN)
 	mkfs/mkfs fs.img README $(UPROGS)
+	mkfs/mkfs-usrlocal fs.img $(USRLOCAL_CBIN) $(RUST_BIN)
 
 -include kernel/*.d user/*.d
 
