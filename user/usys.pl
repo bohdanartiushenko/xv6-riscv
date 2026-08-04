@@ -53,3 +53,7 @@ entry("sem_open");
 entry("sem_wait");
 entry("sem_post");
 entry("mkfifo");
+entry("socket");
+entry("bind");
+entry("sendto");
+entry("recvfrom");

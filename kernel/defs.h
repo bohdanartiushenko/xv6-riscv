@@ -30,6 +30,9 @@ void            ramdiskinit(void);
 
 // sem.c
 void            seminit(void);
+
+// udsock.c
+void            udsockinit(void);
 void            consoleintr(int);
 void            consputc(int);
 

@@ -29,5 +29,9 @@
 #define SYS_sem_wait 51
 #define SYS_sem_post 52
 #define SYS_mkfifo   55
+#define SYS_socket   60
+#define SYS_bind     61
+#define SYS_sendto   62
+#define SYS_recvfrom 63
 #define SYS_time   100
 #define SYS_beep   101

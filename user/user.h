@@ -38,6 +38,10 @@ int sem_open(const char *, int);
 int sem_wait(int);
 int sem_post(int);
 int mkfifo(const char *);
+int socket(void);
+int bind(int, const char *);
+int sendto(int, const void *, int, const char *);
+int recvfrom(int, void *, int);
 
 // ulib.c
 int stat(const char *, struct stat *);

@@ -31,6 +31,7 @@ main()
     iinit();            // inode table
     fileinit();         // file table
     seminit();          // semaphores
+    udsockinit();       // unix domain sockets
     virtio_disk_init(); // emulated hard disk
     procfsinit();       // /proc device
     virtio_snd_init();  // emulated sound device
