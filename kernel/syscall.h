@@ -28,5 +28,6 @@
 #define SYS_sem_open 50
 #define SYS_sem_wait 51
 #define SYS_sem_post 52
+#define SYS_mkfifo   55
 #define SYS_time   100
 #define SYS_beep   101

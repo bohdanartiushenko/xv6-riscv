@@ -14,7 +14,10 @@
 #include "fs.h"
 #include "sleeplock.h"
 #include "file.h"
+#include "pipe.h"
 #include "fcntl.h"
+
+extern struct pipe *fifo_get_pipe(struct inode *);
 
 // Fetch the nth word-sized system call argument as a file descriptor
 // and return both the descriptor and the corresponding struct file.
@@ -242,7 +245,7 @@ bad:
   return -1;
 }
 
-static struct inode *
+struct inode *
 create(char *path, short type, short major, short minor)
 {
   struct inode *ip, *dp;
@@ -257,6 +260,8 @@ create(char *path, short type, short major, short minor)
     iunlockput(dp);
     ilock(ip);
     if (type == T_FILE && (ip->type == T_FILE || ip->type == T_DEVICE))
+      return ip;
+    if (type == T_FIFO && ip->type == T_FIFO)
       return ip;
     iunlockput(ip);
     return 0;
@@ -352,6 +357,16 @@ sys_open(void)
   if (ip->type == T_DEVICE) {
     f->type = FD_DEVICE;
     f->major = ip->major;
+  } else if (ip->type == T_FIFO) {
+    struct pipe *pi = fifo_get_pipe(ip);
+    if (pi == 0) {
+      fileclose(f);
+      iunlockput(ip);
+      end_op();
+      return -1;
+    }
+    f->type = FD_PIPE;
+    f->pipe = pi;
   } else {
     f->type = FD_INODE;
     f->off = 0;

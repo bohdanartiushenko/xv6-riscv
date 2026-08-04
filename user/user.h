@@ -37,6 +37,7 @@ int beep(void);
 int sem_open(const char *, int);
 int sem_wait(int);
 int sem_post(int);
+int mkfifo(const char *);
 
 // ulib.c
 int stat(const char *, struct stat *);

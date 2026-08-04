@@ -52,3 +52,4 @@ entry("beep");
 entry("sem_open");
 entry("sem_wait");
 entry("sem_post");
+entry("mkfifo");
