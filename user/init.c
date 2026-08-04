@@ -33,6 +33,7 @@ main(void)
   mkdir("dev");
   mknod("dev/random", RANDOM, 0);
   mknod("dev/null", DEVNULL, 0);
+  mknod("dev/ram0", RAMDISK, 0);
 
   for (;;) {
     printf("init: starting sh\n");

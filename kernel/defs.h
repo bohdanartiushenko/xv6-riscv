@@ -23,6 +23,9 @@ void            consoleinit(void);
 
 // null.c
 void            nullinit(void);
+
+// ramdisk.c
+void            ramdiskinit(void);
 void            consoleintr(int);
 void            consputc(int);
 

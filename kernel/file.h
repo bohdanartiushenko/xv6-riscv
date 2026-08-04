@@ -41,3 +41,4 @@ extern struct devsw devsw[];
 #define PROCFS  2
 #define DEVNULL 3
 #define RANDOM  4
+#define RAMDISK 5
