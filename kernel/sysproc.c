@@ -183,3 +183,9 @@ sys_clone(void)
   argaddr(2, &arg);
   return kclone(fn, stack, arg);
 }
+
+uint64
+sys_time(void)
+{
+  return rtc_time();
+}

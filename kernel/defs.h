@@ -189,6 +189,9 @@ void            plic_complete(int);
 // proc_fs.c
 void            procfsinit(void);
 
+// rtc.c
+uint64          rtc_time(void);
+
 // virtio_disk.c
 void            virtio_disk_init(void);
 void            virtio_disk_rw(struct buf *, int);
