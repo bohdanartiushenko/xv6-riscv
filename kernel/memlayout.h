@@ -28,6 +28,8 @@
 // virtio mmio interface
 #define VIRTIO0     0x10001000
 #define VIRTIO0_IRQ 1
+#define VIRTIO1     0x10002000
+#define VIRTIO1_IRQ 2
 
 // core-local interrupt controller (CLINT)
 #define CLINT_BASE  0x02000000L

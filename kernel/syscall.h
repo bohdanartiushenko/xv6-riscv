@@ -26,3 +26,4 @@
 #define SYS_interrupts 25
 #define SYS_clone  40
 #define SYS_time   100
+#define SYS_beep   101

@@ -13,6 +13,7 @@ main()
   if (cpuid() == 0) {
     consoleinit();
     nullinit();
+    randominit();
     ramdiskinit();
     printkinit();
     printk("\n");
@@ -31,6 +32,7 @@ main()
     fileinit();         // file table
     virtio_disk_init(); // emulated hard disk
     procfsinit();       // /proc device
+    virtio_snd_init();  // emulated sound device
     userinit();         // first user process
 
     __atomic_store_n(&started, 1, __ATOMIC_RELEASE);

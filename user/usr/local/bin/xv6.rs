@@ -37,6 +37,7 @@ mod ffi {
         pub fn thread_create(fn_ptr: unsafe extern "C" fn(*mut u8), arg: *mut u8) -> i32;
         pub fn thread_join(tid: i32) -> i32;
         pub fn time() -> i32;
+        pub fn beep() -> i32;
     }
 }
 
@@ -65,6 +66,7 @@ pub fn sem_post(id: i32) -> i32 { unsafe { ffi::sem_post(id) } }
 pub fn thread_create(f: unsafe extern "C" fn(*mut u8), arg: *mut u8) -> i32 { unsafe { ffi::thread_create(f, arg) } }
 pub fn thread_join(tid: i32) -> i32 { unsafe { ffi::thread_join(tid) } }
 pub fn time() -> i32 { unsafe { ffi::time() } }
+pub fn beep() -> i32 { unsafe { ffi::beep() } }
 
 #[panic_handler]
 fn panic(_: &PanicInfo) -> ! {

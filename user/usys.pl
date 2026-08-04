@@ -48,3 +48,4 @@ entry("reboot");
 entry("interrupts");
 entry("clone");
 entry("time");
+entry("beep");

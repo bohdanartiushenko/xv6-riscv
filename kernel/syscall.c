@@ -108,6 +108,7 @@ extern uint64 sys_reboot(void);
 extern uint64 sys_interrupts(void);
 extern uint64 sys_clone(void);
 extern uint64 sys_time(void);
+extern uint64 sys_beep(void);
 
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
@@ -139,6 +140,7 @@ static uint64 (*syscalls[])(void) = {
   [SYS_reboot]  sys_reboot,
   [SYS_interrupts] sys_interrupts,
   [SYS_clone]   sys_clone,
+  [SYS_beep]    sys_beep,
   [SYS_time]    sys_time,
   // clang-format on
 };

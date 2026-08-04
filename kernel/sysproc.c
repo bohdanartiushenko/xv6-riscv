@@ -189,3 +189,10 @@ sys_time(void)
 {
   return rtc_time();
 }
+
+uint64
+sys_beep(void)
+{
+  virtio_snd_beep();
+  return 0;
+}
