@@ -129,6 +129,14 @@ QEMUOPTS = -machine virt -bios none -kernel $K/kernel -m 128M -smp $(CPUS) -nogr
 QEMUOPTS += -global virtio-mmio.force-legacy=false
 QEMUOPTS += -drive file=fs.img,if=none,format=raw,id=x0
 QEMUOPTS += -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+ifeq ($(shell uname),Darwin)
+QEMUOPTS += -audiodev coreaudio,id=audio0
+else
+QEMUOPTS += -audiodev none,id=audio0
+endif
+QEMUOPTS += -device virtio-sound-device,audiodev=audio0,bus=virtio-mmio-bus.1,streams=1
+QEMUOPTS += -netdev user,id=net0 -device virtio-net-device,netdev=net0,bus=virtio-mmio-bus.2
+QEMUOPTS += -device virtio-rng-device,bus=virtio-mmio-bus.3
 
 qemu: check-qemu-version $K/kernel fs.img
 	$(QEMU) $(QEMUOPTS)
