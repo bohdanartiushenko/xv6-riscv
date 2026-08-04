@@ -195,3 +195,26 @@ thread_join(int tid)
   }
   return 0;
 }
+
+static unsigned long rand_state;
+static int rand_fd = -1;
+
+void
+srandom(unsigned int seed)
+{
+  rand_state = seed;
+}
+
+long
+random(void)
+{
+  if (rand_fd < 0)
+    rand_fd = open("dev/random", 0);
+  if (rand_fd >= 0) {
+    unsigned long val;
+    read(rand_fd, &val, sizeof(val));
+    return val & 0x7fffffff;
+  }
+  rand_state = rand_state * 6364136223846793005ULL + 1;
+  return (rand_state >> 33) & 0x7fffffff;
+}

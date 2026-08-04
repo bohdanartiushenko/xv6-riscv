@@ -31,6 +31,7 @@ main(void)
   mknod("proc/vmstat", PROCFS, 4);
 
   mkdir("dev");
+  mknod("dev/random", RANDOM, 0);
   mknod("dev/null", DEVNULL, 0);
 
   for (;;) {
