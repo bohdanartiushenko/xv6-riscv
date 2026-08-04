@@ -2,6 +2,7 @@ K=kernel
 U=user
 
 OBJS = $(patsubst $K/%.c,$K/%.o,$(wildcard $K/*.c)) \
+       $(patsubst $K/%.c,$K/%.o,$(wildcard $K/drivers/char/*.c)) \
        $(patsubst $K/%.S,$K/%.o,$(wildcard $K/*.S))
 
 # riscv64-unknown-elf- or riscv64-linux-gnu-
@@ -47,7 +48,7 @@ CFLAGS += -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin
 CFLAGS += -fno-builtin-free
 CFLAGS += -fno-builtin-memcpy -Wno-main
 CFLAGS += -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf
-CFLAGS += -I.
+CFLAGS += -I. -I$K
 CFLAGS += $(shell $(CC) -fno-stack-protector -E -x c /dev/null >/dev/null 2>&1 && echo -fno-stack-protector)
 
 # Disable PIE when possible (for Ubuntu 16.10 toolchain)

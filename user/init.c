@@ -30,6 +30,9 @@ main(void)
   mknod("proc/cpuinfo", PROCFS, 3);
   mknod("proc/vmstat", PROCFS, 4);
 
+  mkdir("dev");
+  mknod("dev/null", DEVNULL, 0);
+
   for (;;) {
     printf("init: starting sh\n");
     pid = fork();

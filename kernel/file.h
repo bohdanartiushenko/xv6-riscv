@@ -39,3 +39,4 @@ extern struct devsw devsw[];
 
 #define CONSOLE 1
 #define PROCFS  2
+#define DEVNULL 3
