@@ -160,3 +160,27 @@ sbrklazy(int n)
 {
   return sys_sbrk(n, SBRK_LAZY);
 }
+
+#define THREAD_STACK_SIZE 4096
+
+static void
+thread_entry(void *arg)
+{
+  void (*fn)(void *) = ((void (**)(void *))arg)[0];
+  void *actual_arg = ((void **)arg)[1];
+  fn(actual_arg);
+  exit(0);
+}
+
+int
+thread_create(void (*fn)(void *), void *arg)
+{
+  char *stack = sbrk(THREAD_STACK_SIZE);
+  if (stack == (char *)-1)
+    return -1;
+  void **info = (void **)(stack);
+  info[0] = (void *)fn;
+  info[1] = arg;
+  char *sp = stack + THREAD_STACK_SIZE;
+  return clone(thread_entry, sp, (void *)info);
+}
