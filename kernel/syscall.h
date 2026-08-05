@@ -24,3 +24,4 @@
 #define SYS_getprocs 23
 #define SYS_reboot 24
 #define SYS_interrupts 25
+#define SYS_clone  40

@@ -46,3 +46,4 @@ entry("sync");
 entry("getprocs");
 entry("reboot");
 entry("interrupts");
+entry("clone");

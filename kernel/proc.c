@@ -158,9 +158,21 @@ freeproc(struct proc *p)
   if (p->trapframe)
     kfree((void *)p->trapframe);
   p->trapframe = 0;
-  if (p->pagetable)
-    proc_freepagetable(p->pagetable, p->sz);
+  if (p->pagetable) {
+    if (p->is_thread) {
+      // Unmap shared user pages (don't free physical memory)
+      if (p->sz > 0)
+        uvmunmap(p->pagetable, 0, PGROUNDUP(p->sz) / PGSIZE, 0);
+      // Unmap trampoline and trapframe (don't free - trampoline is kernel, trapframe freed above)
+      uvmunmap(p->pagetable, TRAMPOLINE, 1, 0);
+      uvmunmap(p->pagetable, TRAPFRAME, 1, 0);
+      freewalk(p->pagetable);
+    } else {
+      proc_freepagetable(p->pagetable, p->sz);
+    }
+  }
   p->pagetable = 0;
+  p->is_thread = 0;
   p->sz = 0;
   p->pid = 0;
   p->name[0] = 0;
@@ -282,6 +294,55 @@ kfork(void)
   np->trapframe->a0 = 0;
 
   // increment reference counts on open file descriptors.
+  for (i = 0; i < NOFILE; i++)
+    if (p->ofile[i])
+      np->ofile[i] = filedup(p->ofile[i]);
+  np->cwd = idup(p->cwd);
+
+  safestrcpy(np->name, p->name, sizeof(p->name));
+
+  pid = np->pid;
+
+  release(&np->lock);
+
+  acquire(&wait_lock);
+  np->parent = p;
+  release(&wait_lock);
+
+  acquire(&np->lock);
+  np->state = RUNNABLE;
+  release(&np->lock);
+
+  return pid;
+}
+
+// Create a new thread sharing the parent's user memory.
+// Uses a separate page table but maps the same physical pages.
+int
+kclone(uint64 fn, uint64 stack, uint64 arg)
+{
+  int i, pid;
+  struct proc *np;
+  struct proc *p = myproc();
+
+  if ((np = allocproc()) == 0)
+    return -1;
+
+  // Share user memory: map same physical pages (no copy).
+  if (uvmshare(p->pagetable, np->pagetable, p->sz) < 0) {
+    freeproc(np);
+    release(&np->lock);
+    return -1;
+  }
+  np->sz = p->sz;
+  np->is_thread = 1;
+
+  // Set up trapframe: new thread starts at fn with the given stack.
+  *(np->trapframe) = *(p->trapframe);
+  np->trapframe->epc = fn;
+  np->trapframe->sp = stack;
+  np->trapframe->a0 = arg;
+
   for (i = 0; i < NOFILE; i++)
     if (p->ofile[i])
       np->ofile[i] = filedup(p->ofile[i]);

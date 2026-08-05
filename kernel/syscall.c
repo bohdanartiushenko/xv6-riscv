@@ -106,6 +106,7 @@ extern uint64 sys_sync(void);
 extern uint64 sys_getprocs(void);
 extern uint64 sys_reboot(void);
 extern uint64 sys_interrupts(void);
+extern uint64 sys_clone(void);
 
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
@@ -136,6 +137,7 @@ static uint64 (*syscalls[])(void) = {
   [SYS_getprocs] sys_getprocs,
   [SYS_reboot]  sys_reboot,
   [SYS_interrupts] sys_interrupts,
+  [SYS_clone]   sys_clone,
   // clang-format on
 };
 

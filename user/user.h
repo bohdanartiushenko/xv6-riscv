@@ -29,6 +29,9 @@ struct pstat;
 int getprocs(struct pstat *, int);
 int reboot(int);
 int interrupts(void *);
+int clone(void (*)(void *), void *, void *);
+int thread_create(void (*)(void *), void *);
+int thread_join(int);
 
 // ulib.c
 int stat(const char *, struct stat *);

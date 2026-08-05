@@ -173,3 +173,13 @@ sys_interrupts(void)
 
   return 0;
 }
+
+uint64
+sys_clone(void)
+{
+  uint64 fn, stack, arg;
+  argaddr(0, &fn);
+  argaddr(1, &stack);
+  argaddr(2, &arg);
+  return kclone(fn, stack, arg);
+}
