@@ -26,6 +26,7 @@ main(void)
   mkdir("proc");
   mknod("proc/interrupts", PROCFS, 0);
   mknod("proc/meminfo", PROCFS, 1);
+  mknod("proc/stat", PROCFS, 2);
 
   for (;;) {
     printf("init: starting sh\n");

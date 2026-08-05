@@ -11,7 +11,11 @@
 
 #define PROC_INTERRUPTS 0
 #define PROC_MEMINFO    1
+#define PROC_STAT       2
 #define BUFSIZE 2048
+
+extern struct proc proc[NPROC];
+extern uint ticks;
 
 static int
 bputc(char *buf, int pos, int max, char c)
@@ -144,6 +148,71 @@ gen_meminfo(char *buf, int max)
 }
 
 static int
+gen_stat(char *buf, int max)
+{
+  int pos = 0;
+
+  // Aggregate CPU line (sum of all CPUs)
+  uint64 total_ticks = 0;
+  for (int c = 0; c < NCPU; c++)
+    total_ticks += timer_ticks[c];
+  // Linux format: cpu user nice system idle iowait irq softirq
+  // xv6 doesn't track these separately, report all as "system"
+  pos = bputs(buf, pos, max, "cpu  0 0 ");
+  pos = bputu64(buf, pos, max, total_ticks, 0);
+  pos = bputs(buf, pos, max, " 0 0 0 0 0 0 0\n");
+
+  // Per-CPU lines
+  for (int c = 0; c < NCPU; c++) {
+    pos = bputs(buf, pos, max, "cpu");
+    pos = bputd(buf, pos, max, c, 0);
+    pos = bputs(buf, pos, max, " 0 0 ");
+    pos = bputu64(buf, pos, max, timer_ticks[c], 0);
+    pos = bputs(buf, pos, max, " 0 0 0 0 0 0 0\n");
+  }
+
+  // Total interrupts
+  uint64 total_intr = total_ticks;
+  for (int irq = 0; irq < NIRQ; irq++)
+    for (int c = 0; c < NCPU; c++)
+      total_intr += irqcounts[irq].count[c];
+  pos = bputs(buf, pos, max, "intr ");
+  pos = bputu64(buf, pos, max, total_intr, 0);
+  pos = bputc(buf, pos, max, '\n');
+
+  // Context switches - not tracked, report 0
+  pos = bputs(buf, pos, max, "ctxt 0\n");
+
+  // Boot time (not tracked, report 0)
+  pos = bputs(buf, pos, max, "btime 0\n");
+
+  // Process counts
+  int running = 0, total_procs = 0, blocked = 0;
+  for (int i = 0; i < NPROC; i++) {
+    if (proc[i].state != UNUSED) {
+      total_procs++;
+      if (proc[i].state == RUNNING || proc[i].state == RUNNABLE)
+        running++;
+      if (proc[i].state == SLEEPING)
+        blocked++;
+    }
+  }
+  pos = bputs(buf, pos, max, "processes ");
+  pos = bputd(buf, pos, max, total_procs, 0);
+  pos = bputc(buf, pos, max, '\n');
+
+  pos = bputs(buf, pos, max, "procs_running ");
+  pos = bputd(buf, pos, max, running, 0);
+  pos = bputc(buf, pos, max, '\n');
+
+  pos = bputs(buf, pos, max, "procs_blocked ");
+  pos = bputd(buf, pos, max, blocked, 0);
+  pos = bputc(buf, pos, max, '\n');
+
+  return pos < max ? pos : max;
+}
+
+static int
 procfsread(int user_dst, uint64 dst, int n)
 {
   char buf[BUFSIZE];
@@ -170,6 +239,9 @@ procfsread(int user_dst, uint64 dst, int n)
     break;
   case PROC_MEMINFO:
     len = gen_meminfo(buf, BUFSIZE);
+    break;
+  case PROC_STAT:
+    len = gen_stat(buf, BUFSIZE);
     break;
   default:
     return -1;
