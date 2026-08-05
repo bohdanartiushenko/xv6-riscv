@@ -460,6 +460,8 @@ vmfault(pagetable_t pagetable, uint64 va, int read)
   uint64 mem;
   struct proc *p = myproc();
 
+  vmstat.pgfault++;
+
   if (va >= p->sz)
     return 0;
   va = PGROUNDDOWN(va);

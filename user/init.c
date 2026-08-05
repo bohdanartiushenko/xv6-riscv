@@ -28,6 +28,7 @@ main(void)
   mknod("proc/meminfo", PROCFS, 1);
   mknod("proc/stat", PROCFS, 2);
   mknod("proc/cpuinfo", PROCFS, 3);
+  mknod("proc/vmstat", PROCFS, 4);
 
   for (;;) {
     printf("init: starting sh\n");

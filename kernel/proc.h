@@ -35,6 +35,14 @@ struct irqcount {
 extern struct irqcount irqcounts[NIRQ];
 extern uint64 timer_ticks[NCPU];
 
+struct vmstat {
+  uint64 pgfault;
+  uint64 pgalloc;
+  uint64 pgfree;
+};
+
+extern struct vmstat vmstat;
+
 extern struct cpu cpus[NCPU];
 
 // per-process data for the trap handling code in trampoline.S.

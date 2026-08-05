@@ -11,6 +11,7 @@ uint ticks;
 
 struct irqcount irqcounts[NIRQ];
 uint64 timer_ticks[NCPU];
+struct vmstat vmstat;
 
 extern char trampoline[], uservec[];
 

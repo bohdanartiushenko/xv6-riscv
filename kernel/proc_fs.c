@@ -13,6 +13,7 @@
 #define PROC_MEMINFO    1
 #define PROC_STAT       2
 #define PROC_CPUINFO    3
+#define PROC_VMSTAT     4
 #define BUFSIZE 2048
 
 extern struct proc proc[NPROC];
@@ -149,6 +150,31 @@ gen_meminfo(char *buf, int max)
 }
 
 static int
+gen_vmstat(char *buf, int max)
+{
+  int pos = 0;
+
+  pos = bputs(buf, pos, max, "pgfault ");
+  pos = bputu64(buf, pos, max, vmstat.pgfault, 0);
+  pos = bputc(buf, pos, max, '\n');
+
+  pos = bputs(buf, pos, max, "pgalloc ");
+  pos = bputu64(buf, pos, max, vmstat.pgalloc, 0);
+  pos = bputc(buf, pos, max, '\n');
+
+  pos = bputs(buf, pos, max, "pgfree ");
+  pos = bputu64(buf, pos, max, vmstat.pgfree, 0);
+  pos = bputc(buf, pos, max, '\n');
+
+  uint64 free_pages = kfreemem() / PGSIZE;
+  pos = bputs(buf, pos, max, "nr_free_pages ");
+  pos = bputu64(buf, pos, max, free_pages, 0);
+  pos = bputc(buf, pos, max, '\n');
+
+  return pos < max ? pos : max;
+}
+
+static int
 gen_cpuinfo(char *buf, int max)
 {
   int pos = 0;
@@ -270,6 +296,9 @@ procfsread(int user_dst, uint64 dst, int n)
     break;
   case PROC_CPUINFO:
     len = gen_cpuinfo(buf, BUFSIZE);
+    break;
+  case PROC_VMSTAT:
+    len = gen_vmstat(buf, BUFSIZE);
     break;
   default:
     return -1;
