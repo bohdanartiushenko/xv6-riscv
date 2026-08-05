@@ -9,6 +9,9 @@
 struct spinlock tickslock;
 uint ticks;
 
+struct irqcount irqcounts[NIRQ];
+uint64 timer_ticks[NCPU];
+
 extern char trampoline[], uservec[];
 
 // in kernelvec.S, calls kerneltrap().
@@ -203,6 +206,9 @@ devintr()
       printk("unexpected interrupt irq=%d\n", irq);
     }
 
+    if (irq > 0 && irq < NIRQ)
+      irqcounts[irq].count[cpuid()]++;
+
     // the PLIC allows each device to raise at most one
     // interrupt at a time; tell the PLIC the device is
     // now allowed to interrupt again.
@@ -213,6 +219,7 @@ devintr()
   } else if (scause == 0x8000000000000005L) {
     // timer interrupt.
     clockintr();
+    timer_ticks[cpuid()]++;
     return 2;
   } else {
     return 0;

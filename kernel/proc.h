@@ -26,6 +26,15 @@ struct cpu {
   int intena;             // Were interrupts enabled before push_off()?
 };
 
+#define NIRQ 32
+
+struct irqcount {
+  uint64 count[NCPU];
+};
+
+extern struct irqcount irqcounts[NIRQ];
+extern uint64 timer_ticks[NCPU];
+
 extern struct cpu cpus[NCPU];
 
 // per-process data for the trap handling code in trampoline.S.

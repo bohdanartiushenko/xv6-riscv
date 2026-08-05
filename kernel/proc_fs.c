@@ -1,0 +1,172 @@
+#include "types.h"
+#include "param.h"
+#include "memlayout.h"
+#include "riscv.h"
+#include "spinlock.h"
+#include "sleeplock.h"
+#include "fs.h"
+#include "file.h"
+#include "proc.h"
+#include "defs.h"
+
+#define PROC_INTERRUPTS 0
+#define BUFSIZE 2048
+
+static int
+bputc(char *buf, int pos, int max, char c)
+{
+  if (pos < max)
+    buf[pos] = c;
+  return pos + 1;
+}
+
+static int
+bputs(char *buf, int pos, int max, char *s)
+{
+  while (*s)
+    pos = bputc(buf, pos, max, *s++);
+  return pos;
+}
+
+static int
+bputu64(char *buf, int pos, int max, uint64 x, int width)
+{
+  char tmp[20];
+  int i = 0;
+  if (x == 0)
+    tmp[i++] = '0';
+  else
+    while (x) {
+      tmp[i++] = '0' + (x % 10);
+      x /= 10;
+    }
+  int pad = width - i;
+  while (pad-- > 0)
+    pos = bputc(buf, pos, max, ' ');
+  while (--i >= 0)
+    pos = bputc(buf, pos, max, tmp[i]);
+  return pos;
+}
+
+static int
+bputd(char *buf, int pos, int max, int x, int width)
+{
+  char tmp[12];
+  int i = 0;
+  int neg = 0;
+  if (x < 0) { neg = 1; x = -x; }
+  if (x == 0)
+    tmp[i++] = '0';
+  else
+    while (x) {
+      tmp[i++] = '0' + (x % 10);
+      x /= 10;
+    }
+  if (neg) tmp[i++] = '-';
+  int pad = width - i;
+  while (pad-- > 0)
+    pos = bputc(buf, pos, max, ' ');
+  while (--i >= 0)
+    pos = bputc(buf, pos, max, tmp[i]);
+  return pos;
+}
+
+static int
+gen_interrupts(char *buf, int max)
+{
+  int pos = 0;
+
+  // Header
+  pos = bputs(buf, pos, max, "           ");
+  for (int i = 0; i < NCPU; i++) {
+    pos = bputs(buf, pos, max, "CPU");
+    pos = bputd(buf, pos, max, i, 0);
+    pos = bputs(buf, pos, max, "       ");
+  }
+  pos = bputc(buf, pos, max, '\n');
+
+  // Per-IRQ lines
+  for (int irq = 0; irq < NIRQ; irq++) {
+    uint64 total = 0;
+    for (int c = 0; c < NCPU; c++)
+      total += irqcounts[irq].count[c];
+    if (total == 0)
+      continue;
+
+    char *name;
+    switch (irq) {
+    case VIRTIO0_IRQ: name = "virtio-blk"; break;
+    case UART0_IRQ:   name = "serial";     break;
+    default:          name = "???";        break;
+    }
+
+    pos = bputd(buf, pos, max, irq, 3);
+    pos = bputs(buf, pos, max, ":  ");
+    for (int c = 0; c < NCPU; c++)
+      pos = bputu64(buf, pos, max, irqcounts[irq].count[c], 10);
+    pos = bputs(buf, pos, max, "  PLIC  ");
+    pos = bputs(buf, pos, max, name);
+    pos = bputc(buf, pos, max, '\n');
+  }
+
+  // Timer line
+  pos = bputs(buf, pos, max, "LOC:  ");
+  for (int c = 0; c < NCPU; c++)
+    pos = bputu64(buf, pos, max, timer_ticks[c], 10);
+  pos = bputs(buf, pos, max, "  Local timer\n");
+
+  return pos < max ? pos : max;
+}
+
+static int
+procfsread(int user_dst, uint64 dst, int n)
+{
+  char buf[BUFSIZE];
+
+  struct proc *p = myproc();
+  struct file *f = 0;
+
+  for (int fd = 0; fd < NOFILE; fd++) {
+    if (p->ofile[fd] && p->ofile[fd]->major == PROCFS) {
+      f = p->ofile[fd];
+      break;
+    }
+  }
+  if (f == 0)
+    return -1;
+
+  int off = f->off;
+  int minor_num = f->ip->minor;
+  int len = 0;
+
+  switch (minor_num) {
+  case PROC_INTERRUPTS:
+    len = gen_interrupts(buf, BUFSIZE);
+    break;
+  default:
+    return -1;
+  }
+
+  if (off >= len)
+    return 0;
+  int count = len - off;
+  if (count > n)
+    count = n;
+  if (either_copyout(user_dst, dst, buf + off, count) == -1)
+    return -1;
+  f->off += count;
+  return count;
+}
+
+static int
+procfswrite(int user_dst, uint64 dst, int n)
+{
+  return -1;
+}
+
+void
+procfsinit(void)
+{
+  devsw[PROCFS].read = procfsread;
+  devsw[PROCFS].write = procfswrite;
+}

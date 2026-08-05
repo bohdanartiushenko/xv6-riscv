@@ -155,3 +155,21 @@ sys_reboot(void)
     *test = 0x7777; // reset
   return 0;
 }
+
+uint64
+sys_interrupts(void)
+{
+  uint64 addr;
+  argaddr(0, &addr);
+
+  struct proc *p = myproc();
+
+  if (copyout(p->pagetable, addr, (char *)irqcounts, sizeof(irqcounts)) < 0)
+    return -1;
+
+  if (copyout(p->pagetable, addr + sizeof(irqcounts), (char *)timer_ticks,
+              sizeof(timer_ticks)) < 0)
+    return -1;
+
+  return 0;
+}

@@ -23,6 +23,9 @@ main(void)
   dup(0); // stdout
   dup(0); // stderr
 
+  mkdir("proc");
+  mknod("proc/interrupts", PROCFS, 0);
+
   for (;;) {
     printf("init: starting sh\n");
     pid = fork();

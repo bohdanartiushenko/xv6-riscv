@@ -28,6 +28,7 @@ int sync(void);
 struct pstat;
 int getprocs(struct pstat *, int);
 int reboot(int);
+int interrupts(void *);
 
 // ulib.c
 int stat(const char *, struct stat *);
