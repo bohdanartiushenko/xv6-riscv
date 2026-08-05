@@ -1,0 +1,60 @@
+
+on:
+  push:
+    branches: [riscv]
+  pull_request:
+    branches: [riscv]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-riscv64-linux-gnu binutils-riscv64-linux-gnu qemu-system-misc expect bc
+          rustup target add riscv64gc-unknown-none-elf
+
+      - name: Build kernel and userspace
+        run: make TOOLPREFIX=riscv64-linux-gnu- kernel/kernel fs.img
+
+      - name: Boot QEMU and verify shell works
+        run: |
+          expect -c '
+          set timeout 30
+          spawn make TOOLPREFIX=riscv64-linux-gnu- qemu
+          expect "\$ "
+          send "ls | grep README | wc\r"
+          expect "\$ "
+          send "\x01x"
+          expect eof
+          ' | tee qemu.log
+          grep -q "^1 " qemu.log
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install toolchain
+        run: |
+          brew install riscv64-elf-gcc qemu
+          rustup target add riscv64gc-unknown-none-elf
+
+      - name: Build kernel and userspace
+        run: make kernel/kernel fs.img
+
+      - name: Boot QEMU and verify shell works
+        run: |
+          expect -c '
+          set timeout 30
+          spawn make qemu
+          expect "\$ "
+          send "ls | grep README | wc\r"
+          expect "\$ "
+          send "\x01x"
+          expect eof
+          ' | tee qemu.log
+          grep -q "^1 " qemu.log
