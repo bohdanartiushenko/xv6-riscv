@@ -10,6 +10,7 @@
 #include "defs.h"
 
 #define PROC_INTERRUPTS 0
+#define PROC_MEMINFO    1
 #define BUFSIZE 2048
 
 static int
@@ -119,6 +120,30 @@ gen_interrupts(char *buf, int max)
 }
 
 static int
+gen_meminfo(char *buf, int max)
+{
+  int pos = 0;
+  uint64 total = (uint64)(PHYSTOP - KERNBASE);
+  uint64 free = kfreemem();
+  uint64 used = total - free;
+
+  // Output in kB like Linux
+  pos = bputs(buf, pos, max, "MemTotal:       ");
+  pos = bputu64(buf, pos, max, total / 1024, 0);
+  pos = bputs(buf, pos, max, " kB\n");
+
+  pos = bputs(buf, pos, max, "MemFree:        ");
+  pos = bputu64(buf, pos, max, free / 1024, 0);
+  pos = bputs(buf, pos, max, " kB\n");
+
+  pos = bputs(buf, pos, max, "MemUsed:        ");
+  pos = bputu64(buf, pos, max, used / 1024, 0);
+  pos = bputs(buf, pos, max, " kB\n");
+
+  return pos < max ? pos : max;
+}
+
+static int
 procfsread(int user_dst, uint64 dst, int n)
 {
   char buf[BUFSIZE];
@@ -142,6 +167,9 @@ procfsread(int user_dst, uint64 dst, int n)
   switch (minor_num) {
   case PROC_INTERRUPTS:
     len = gen_interrupts(buf, BUFSIZE);
+    break;
+  case PROC_MEMINFO:
+    len = gen_meminfo(buf, BUFSIZE);
     break;
   default:
     return -1;
