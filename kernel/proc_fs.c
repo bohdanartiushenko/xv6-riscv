@@ -12,6 +12,7 @@
 #define PROC_INTERRUPTS 0
 #define PROC_MEMINFO    1
 #define PROC_STAT       2
+#define PROC_CPUINFO    3
 #define BUFSIZE 2048
 
 extern struct proc proc[NPROC];
@@ -148,6 +149,30 @@ gen_meminfo(char *buf, int max)
 }
 
 static int
+gen_cpuinfo(char *buf, int max)
+{
+  int pos = 0;
+
+  for (int i = 0; i < NCPU; i++) {
+    pos = bputs(buf, pos, max, "processor\t: ");
+    pos = bputd(buf, pos, max, i, 0);
+    pos = bputc(buf, pos, max, '\n');
+
+    pos = bputs(buf, pos, max, "hart\t\t: ");
+    pos = bputd(buf, pos, max, i, 0);
+    pos = bputc(buf, pos, max, '\n');
+
+    pos = bputs(buf, pos, max, "isa\t\t: rv64gc\n");
+    pos = bputs(buf, pos, max, "mmu\t\t: sv39\n");
+    pos = bputs(buf, pos, max, "model name\t: QEMU RISC-V virt\n");
+    pos = bputs(buf, pos, max, "clock\t\t: 10000000\n");
+    pos = bputc(buf, pos, max, '\n');
+  }
+
+  return pos < max ? pos : max;
+}
+
+static int
 gen_stat(char *buf, int max)
 {
   int pos = 0;
@@ -242,6 +267,9 @@ procfsread(int user_dst, uint64 dst, int n)
     break;
   case PROC_STAT:
     len = gen_stat(buf, BUFSIZE);
+    break;
+  case PROC_CPUINFO:
+    len = gen_cpuinfo(buf, BUFSIZE);
     break;
   default:
     return -1;
