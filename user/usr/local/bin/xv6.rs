@@ -35,6 +35,7 @@ mod ffi {
         pub fn recvfrom(id: i32, buf: *mut u8, maxlen: i32) -> i32;
         pub fn clone(fn_ptr: unsafe extern "C" fn(*mut u8), stack: *mut u8, arg: *mut u8) -> i32;
         pub fn thread_create(fn_ptr: unsafe extern "C" fn(*mut u8), arg: *mut u8) -> i32;
+        pub fn thread_join(tid: i32) -> i32;
     }
 }
 
@@ -61,6 +62,7 @@ pub fn sem_open(name: &[u8], value: i32) -> i32 { unsafe { ffi::sem_open(name.as
 pub fn sem_wait(id: i32) -> i32 { unsafe { ffi::sem_wait(id) } }
 pub fn sem_post(id: i32) -> i32 { unsafe { ffi::sem_post(id) } }
 pub fn thread_create(f: unsafe extern "C" fn(*mut u8), arg: *mut u8) -> i32 { unsafe { ffi::thread_create(f, arg) } }
+pub fn thread_join(tid: i32) -> i32 { unsafe { ffi::thread_join(tid) } }
 
 #[panic_handler]
 fn panic(_: &PanicInfo) -> ! {

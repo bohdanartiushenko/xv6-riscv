@@ -184,3 +184,14 @@ thread_create(void (*fn)(void *), void *arg)
   char *sp = stack + THREAD_STACK_SIZE;
   return clone(thread_entry, sp, (void *)info);
 }
+
+int
+thread_join(int tid)
+{
+  int pid;
+  while ((pid = wait(0)) != tid) {
+    if (pid < 0)
+      return -1;
+  }
+  return 0;
+}
