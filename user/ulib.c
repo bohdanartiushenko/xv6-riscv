@@ -6,7 +6,10 @@
 #include "user/user.h"
 
 #define ENV_MAX 32
+#define ENV_BUFSZ 1024
 char *environ[ENV_MAX + 1];
+static char env_buf[ENV_BUFSZ];
+static int env_bufpos;
 
 void
 start(int argc, char **argv, char **envp)
@@ -240,5 +243,44 @@ getenv(const char *name)
     if (klen == nlen && memcmp(environ[i], name, nlen) == 0)
       return environ[i] + klen + 1;
   }
+  return 0;
+}
+
+int
+setenv(const char *name, const char *value)
+{
+  int nlen = strlen(name);
+  int vlen = strlen(value);
+  int needed = nlen + 1 + vlen + 1;
+  for (int i = 0; environ[i]; i++) {
+    int klen = env_keylen(environ[i]);
+    if (klen == nlen && memcmp(environ[i], name, nlen) == 0) {
+      if (env_bufpos + needed > ENV_BUFSZ)
+        return -1;
+      char *buf = env_buf + env_bufpos;
+      env_bufpos += needed;
+      memmove(buf, name, nlen);
+      buf[nlen] = '=';
+      memmove(buf + nlen + 1, value, vlen);
+      buf[nlen + 1 + vlen] = 0;
+      environ[i] = buf;
+      return 0;
+    }
+  }
+  int count = 0;
+  while (environ[count])
+    count++;
+  if (count >= ENV_MAX)
+    return -1;
+  if (env_bufpos + needed > ENV_BUFSZ)
+    return -1;
+  char *buf = env_buf + env_bufpos;
+  env_bufpos += needed;
+  memmove(buf, name, nlen);
+  buf[nlen] = '=';
+  memmove(buf + nlen + 1, value, vlen);
+  buf[nlen + 1 + vlen] = 0;
+  environ[count] = buf;
+  environ[count + 1] = 0;
   return 0;
 }

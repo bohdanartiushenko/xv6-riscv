@@ -60,6 +60,7 @@ char *sbrklazy(int);
 long random(void);
 void srandom(unsigned int);
 char *getenv(const char *);
+int setenv(const char *, const char *);
 
 // printf.c
 void fprintf(int, const char *, ...) __attribute__((format(printf, 2, 3)));

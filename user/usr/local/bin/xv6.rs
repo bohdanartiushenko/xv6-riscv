@@ -39,6 +39,7 @@ pub mod ffi {
         pub fn time() -> i32;
         pub fn beep() -> i32;
         pub fn getenv(name: *const u8) -> *mut u8;
+        pub fn setenv(name: *const u8, value: *const u8) -> i32;
     }
 }
 
@@ -69,6 +70,7 @@ pub fn thread_join(tid: i32) -> i32 { unsafe { ffi::thread_join(tid) } }
 pub fn time() -> i32 { unsafe { ffi::time() } }
 pub fn beep() -> i32 { unsafe { ffi::beep() } }
 pub fn getenv(name: &[u8]) -> *mut u8 { unsafe { ffi::getenv(name.as_ptr()) } }
+pub fn setenv(name: &[u8], value: &[u8]) -> i32 { unsafe { ffi::setenv(name.as_ptr(), value.as_ptr()) } }
 
 #[panic_handler]
 fn panic(_: &PanicInfo) -> ! {
