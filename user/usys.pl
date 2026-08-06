@@ -50,3 +50,4 @@ entry("clone");
 entry("time");
 entry("beep");
 entry("sem_open");
+entry("sem_wait");

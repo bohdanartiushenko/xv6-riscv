@@ -57,3 +57,24 @@ sys_sem_open(void)
   release(&sems[free].lock);
   return free;
 }
+
+uint64
+sys_sem_wait(void)
+{
+  int id;
+  argint(0, &id);
+
+  if (id < 0 || id >= NSEM)
+    return -1;
+
+  acquire(&sems[id].lock);
+  if (!sems[id].used) {
+    release(&sems[id].lock);
+    return -1;
+  }
+  while (sems[id].value <= 0)
+    sleep(&sems[id], &sems[id].lock);
+  sems[id].value--;
+  release(&sems[id].lock);
+  return 0;
+}

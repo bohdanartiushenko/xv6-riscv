@@ -35,6 +35,7 @@ int thread_join(int);
 int time(void);
 int beep(void);
 int sem_open(const char *, int);
+int sem_wait(int);
 
 // ulib.c
 int stat(const char *, struct stat *);
