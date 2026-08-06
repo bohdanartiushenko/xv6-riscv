@@ -30,6 +30,7 @@ main()
     binit();            // buffer cache
     iinit();            // inode table
     fileinit();         // file table
+    seminit();          // semaphores
     virtio_disk_init(); // emulated hard disk
     procfsinit();       // /proc device
     virtio_snd_init();  // emulated sound device

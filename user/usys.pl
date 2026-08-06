@@ -49,3 +49,4 @@ entry("interrupts");
 entry("clone");
 entry("time");
 entry("beep");
+entry("sem_open");

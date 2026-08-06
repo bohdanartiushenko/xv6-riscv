@@ -25,5 +25,6 @@
 #define SYS_reboot 24
 #define SYS_interrupts 25
 #define SYS_clone  40
+#define SYS_sem_open 50
 #define SYS_time   100
 #define SYS_beep   101

@@ -27,6 +27,9 @@ void            randominit(void);
 
 // ramdisk.c
 void            ramdiskinit(void);
+
+// sem.c
+void            seminit(void);
 void            consoleintr(int);
 void            consputc(int);
 
