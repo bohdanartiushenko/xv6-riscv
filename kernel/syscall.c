@@ -111,6 +111,7 @@ extern uint64 sys_time(void);
 extern uint64 sys_beep(void);
 extern uint64 sys_sem_open(void);
 extern uint64 sys_sem_wait(void);
+extern uint64 sys_sem_post(void);
 
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
@@ -146,6 +147,7 @@ static uint64 (*syscalls[])(void) = {
   [SYS_time]    sys_time,
   [SYS_sem_open] sys_sem_open,
   [SYS_sem_wait] sys_sem_wait,
+  [SYS_sem_post] sys_sem_post,
   // clang-format on
 };
 
