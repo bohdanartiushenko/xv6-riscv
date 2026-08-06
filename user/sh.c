@@ -165,10 +165,19 @@ main(void)
     if (*cmd == '\n') // is a blank command
       continue;
     if (cmd[0] == 'c' && cmd[1] == 'd' && cmd[2] == ' ') {
-      // Chdir must be called by the parent, not the child.
-      cmd[strlen(cmd) - 1] = 0; // chop \n
+      cmd[strlen(cmd) - 1] = 0;
       if (chdir(cmd + 3) < 0)
         fprintf(2, "cannot cd %s\n", cmd + 3);
+    } else if (memcmp(cmd, "export ", 7) == 0) {
+      cmd[strlen(cmd) - 1] = 0;
+      char *arg = cmd + 7;
+      char *eq = strchr(arg, '=');
+      if (eq) {
+        *eq = 0;
+        setenv(arg, eq + 1);
+      } else {
+        fprintf(2, "usage: export VAR=value\n");
+      }
     } else {
       if (fork1() == 0)
         runcmd(parsecmd(cmd));
