@@ -85,11 +85,11 @@ $U/usys.S : $U/usys.pl
 $U/usys.o : $U/usys.S
 	$(CC) $(CFLAGS) -c -o $U/usys.o $U/usys.S
 
-$U/_forktest: $U/forktest.o $(ULIB)
+$U/usr/local/bin/_forktest: $U/usr/local/bin/forktest.o $(ULIB)
 	# forktest has less library code linked in - needs to be small
 	# in order to be able to max out the proc table.
-	$(LD) $(LDFLAGS) -N -e main -Ttext 0 -o $U/_forktest $U/forktest.o $U/ulib.o $U/usys.o
-	$(OBJDUMP) -S $U/_forktest > $U/forktest.asm
+	$(LD) $(LDFLAGS) -N -e main -Ttext 0 -o $U/usr/local/bin/_forktest $U/usr/local/bin/forktest.o $U/ulib.o $U/usys.o
+	$(OBJDUMP) -S $U/usr/local/bin/_forktest > $U/usr/local/bin/forktest.asm
 
 mkfs/mkfs: mkfs/mkfs.c $K/fs.h $K/param.h
 	gcc -Wno-unknown-attributes -I. -o mkfs/mkfs mkfs/mkfs.c
@@ -130,13 +130,14 @@ fs.img: mkfs/mkfs mkfs/mkfs-usrlocal README $(UPROGS) $(USRLOCAL_CBIN) $(RUST_BI
 
 -include kernel/*.d user/*.d
 
-clean: 
+clean:
 	rm -f *.tex *.dvi *.idx *.aux *.log *.ind *.ilg \
 	*/*.o */*.d */*.asm */*.sym \
+	$U/usr/local/bin/*.o $U/usr/local/bin/*.d $U/usr/local/bin/*.asm $U/usr/local/bin/*.sym \
 	$K/kernel fs.img \
 	mkfs/mkfs .gdbinit \
         $U/usys.S \
-	$(UPROGS)
+	$(UPROGS) $(USRLOCAL_CBIN) $(RUST_BIN)
 
 # try to generate a unique GDB port
 GDBPORT = $(shell expr `id -u` % 5000 + 25000)

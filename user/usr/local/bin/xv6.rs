@@ -2,7 +2,7 @@
 
 use core::panic::PanicInfo;
 
-mod ffi {
+pub mod ffi {
     extern "C" {
         pub fn printf(fmt: *const u8, ...) -> i32;
         pub fn exit(code: i32) -> !;
