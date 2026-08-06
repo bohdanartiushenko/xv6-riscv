@@ -221,3 +221,24 @@ random(void)
   rand_state = rand_state * 6364136223846793005ULL + 1;
   return (rand_state >> 33) & 0x7fffffff;
 }
+
+static int
+env_keylen(const char *entry)
+{
+  int i = 0;
+  while (entry[i] && entry[i] != '=')
+    i++;
+  return i;
+}
+
+char *
+getenv(const char *name)
+{
+  int nlen = strlen(name);
+  for (int i = 0; environ[i]; i++) {
+    int klen = env_keylen(environ[i]);
+    if (klen == nlen && memcmp(environ[i], name, nlen) == 0)
+      return environ[i] + klen + 1;
+  }
+  return 0;
+}
