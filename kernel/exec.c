@@ -25,11 +25,11 @@ flags2perm(int flags)
 // the implementation of the exec() system call
 //
 int
-kexec(char *path, char **argv)
+kexec(char *path, char **argv, char **envp)
 {
   char *s, *last;
   int i, off;
-  uint64 argc, sz = 0, sp, ustack[MAXARG], stackbase;
+  uint64 argc, envc, sz = 0, sp, ustack[MAXARG], estack[MAXARG], stackbase;
   struct elfhdr elf;
   struct inode *ip;
   struct proghdr ph;
@@ -102,7 +102,7 @@ kexec(char *path, char **argv)
     if (argc >= MAXARG)
       goto bad;
     sp -= strlen(argv[argc]) + 1;
-    sp -= sp % 16; // riscv sp must be 16-byte aligned
+    sp -= sp % 16;
     if (sp < stackbase)
       goto bad;
     if (copyout(pagetable, sp, argv[argc], strlen(argv[argc]) + 1) < 0)
@@ -111,7 +111,30 @@ kexec(char *path, char **argv)
   }
   ustack[argc] = 0;
 
-  // push a copy of ustack[], the array of argv[] pointers.
+  // Copy environment strings into stack.
+  for (envc = 0; envp && envp[envc]; envc++) {
+    if (envc >= MAXARG)
+      goto bad;
+    sp -= strlen(envp[envc]) + 1;
+    sp -= sp % 16;
+    if (sp < stackbase)
+      goto bad;
+    if (copyout(pagetable, sp, envp[envc], strlen(envp[envc]) + 1) < 0)
+      goto bad;
+    estack[envc] = sp;
+  }
+  estack[envc] = 0;
+
+  // push envp[] pointer array
+  sp -= (envc + 1) * sizeof(uint64);
+  sp -= sp % 16;
+  if (sp < stackbase)
+    goto bad;
+  if (copyout(pagetable, sp, (char *)estack, (envc + 1) * sizeof(uint64)) < 0)
+    goto bad;
+  uint64 envp_sp = sp;
+
+  // push argv[] pointer array
   sp -= (argc + 1) * sizeof(uint64);
   sp -= sp % 16;
   if (sp < stackbase)
@@ -119,10 +142,8 @@ kexec(char *path, char **argv)
   if (copyout(pagetable, sp, (char *)ustack, (argc + 1) * sizeof(uint64)) < 0)
     goto bad;
 
-  // a0 and a1 contain arguments to user main(argc, argv)
-  // argc is returned via the system call return
-  // value, which goes in a0.
   p->trapframe->a1 = sp;
+  p->trapframe->a2 = envp_sp;
 
   // Save program name for debugging.
   for (last = s = path; *s; s++)

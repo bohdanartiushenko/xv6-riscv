@@ -37,7 +37,7 @@ void            consoleintr(int);
 void            consputc(int);
 
 // exec.c
-int             kexec(char*, char**);
+int             kexec(char*, char**, char**);
 
 // file.c
 struct file*    filealloc(void);

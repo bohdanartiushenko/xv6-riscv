@@ -13,7 +13,7 @@ pub mod ffi {
         pub fn write(fd: i32, buf: *const u8, n: i32) -> i32;
         pub fn close(fd: i32) -> i32;
         pub fn kill(pid: i32) -> i32;
-        pub fn exec(path: *const u8, argv: *const *const u8) -> i32;
+        pub fn exec(path: *const u8, argv: *const *const u8, envp: *const *const u8) -> i32;
         pub fn open(path: *const u8, omode: i32) -> i32;
         pub fn mknod(path: *const u8, major: i16, minor: i16) -> i32;
         pub fn unlink(path: *const u8) -> i32;

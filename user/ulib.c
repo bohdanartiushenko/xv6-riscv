@@ -5,15 +5,18 @@
 #include "kernel/vm.h"
 #include "user/user.h"
 
-//
-// wrapper so that it's OK if main() does not call exit().
-//
+#define ENV_MAX 32
+char *environ[ENV_MAX + 1];
+
 void
-start(int argc, char **argv)
+start(int argc, char **argv, char **envp)
 {
-  int r;
   extern int main(int argc, char **argv);
-  r = main(argc, argv);
+  if (envp) {
+    for (int i = 0; envp[i] && i < ENV_MAX; i++)
+      environ[i] = envp[i];
+  }
+  int r = main(argc, argv);
   exit(r);
 }
 

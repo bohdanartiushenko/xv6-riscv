@@ -76,7 +76,8 @@ runcmd(struct cmd *cmd)
     ecmd = (struct execcmd *)cmd;
     if (ecmd->argv[0] == 0)
       exit(1);
-    exec(ecmd->argv[0], ecmd->argv);
+    extern char *environ[];
+    exec(ecmd->argv[0], ecmd->argv, environ);
     fprintf(2, "exec %s failed\n", ecmd->argv[0]);
     break;
 
