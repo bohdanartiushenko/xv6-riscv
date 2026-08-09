@@ -157,6 +157,31 @@ sys_fstat(void)
   return filestat(f, st);
 }
 
+uint64
+sys_stat(void)
+{
+  char path[MAXPATH];
+  uint64 addr;
+  struct inode *ip;
+  struct stat st;
+
+  if (argstr(0, path, MAXPATH) < 0)
+    return -1;
+  argaddr(1, &addr);
+  begin_op();
+  if ((ip = namei(path)) == 0) {
+    end_op();
+    return -1;
+  }
+  ilock(ip);
+  stati(ip, &st);
+  iunlockput(ip);
+  end_op();
+  if (copyout(myproc()->pagetable, addr, (char *)&st, sizeof(st)) < 0)
+    return -1;
+  return 0;
+}
+
 // Create the path new as a link to the same inode as old.
 uint64
 sys_link(void)

@@ -39,6 +39,7 @@ pub mod ffi {
         pub fn time() -> i32;
         pub fn beep() -> i32;
         pub fn lseek(fd: i32, offset: i32, whence: i32) -> i32;
+        pub fn stat(path: *const u8, st: *mut u8) -> i32;
         pub fn atoi(s: *const u8) -> i32;
         pub fn getenv(name: *const u8) -> *mut u8;
         pub fn setenv(name: *const u8, value: *const u8) -> i32;

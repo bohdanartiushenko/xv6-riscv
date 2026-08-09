@@ -58,3 +58,4 @@ entry("bind");
 entry("sendto");
 entry("recvfrom");
 entry("lseek");
+entry("stat");

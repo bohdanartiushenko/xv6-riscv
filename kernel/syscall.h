@@ -36,3 +36,4 @@
 #define SYS_time   100
 #define SYS_beep   101
 #define SYS_lseek  26
+#define SYS_stat   27
