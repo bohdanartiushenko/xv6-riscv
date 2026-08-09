@@ -117,6 +117,7 @@ extern uint64 sys_socket(void);
 extern uint64 sys_bind(void);
 extern uint64 sys_sendto(void);
 extern uint64 sys_recvfrom(void);
+extern uint64 sys_lseek(void);
 
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
@@ -147,6 +148,7 @@ static uint64 (*syscalls[])(void) = {
   [SYS_getprocs] sys_getprocs,
   [SYS_reboot]  sys_reboot,
   [SYS_interrupts] sys_interrupts,
+  [SYS_lseek]   sys_lseek,
   [SYS_clone]   sys_clone,
   [SYS_beep]    sys_beep,
   [SYS_time]    sys_time,

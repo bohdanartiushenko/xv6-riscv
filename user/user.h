@@ -38,6 +38,7 @@ int sem_open(const char *, int);
 int sem_wait(int);
 int sem_post(int);
 int mkfifo(const char *);
+int lseek(int, int, int);
 int socket(void);
 int bind(int, const char *);
 int sendto(int, const void *, int, const char *);

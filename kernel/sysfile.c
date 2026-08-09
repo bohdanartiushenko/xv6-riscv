@@ -98,6 +98,41 @@ sys_write(void)
 }
 
 uint64
+sys_lseek(void)
+{
+  struct file *f;
+  int offset, whence;
+
+  if (argfd(0, 0, &f) < 0)
+    return -1;
+  argint(1, &offset);
+  argint(2, &whence);
+
+  if (f->type != FD_INODE)
+    return -1;
+
+  ilock(f->ip);
+  uint newoff;
+  switch (whence) {
+  case 0: // SEEK_SET
+    newoff = offset;
+    break;
+  case 1: // SEEK_CUR
+    newoff = f->off + offset;
+    break;
+  case 2: // SEEK_END
+    newoff = f->ip->size + offset;
+    break;
+  default:
+    iunlock(f->ip);
+    return -1;
+  }
+  iunlock(f->ip);
+  f->off = newoff;
+  return newoff;
+}
+
+uint64
 sys_close(void)
 {
   int fd;

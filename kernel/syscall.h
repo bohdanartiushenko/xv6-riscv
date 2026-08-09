@@ -35,3 +35,4 @@
 #define SYS_recvfrom 63
 #define SYS_time   100
 #define SYS_beep   101
+#define SYS_lseek  26

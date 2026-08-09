@@ -57,3 +57,4 @@ entry("socket");
 entry("bind");
 entry("sendto");
 entry("recvfrom");
+entry("lseek");
