@@ -14,6 +14,7 @@
 #define PROC_STAT       2
 #define PROC_CPUINFO    3
 #define PROC_VMSTAT     4
+#define PROC_PID_MAX    5
 #define BUFSIZE 2048
 
 extern struct proc proc[NPROC];
@@ -264,6 +265,15 @@ gen_stat(char *buf, int max)
 }
 
 static int
+gen_pid_max(char *buf, int max)
+{
+  int pos = 0;
+  pos = bputd(buf, pos, max, NPROC, 0);
+  pos = bputc(buf, pos, max, '\n');
+  return pos < max ? pos : max;
+}
+
+static int
 procfsread(int user_dst, uint64 dst, int n)
 {
   char buf[BUFSIZE];
@@ -299,6 +309,9 @@ procfsread(int user_dst, uint64 dst, int n)
     break;
   case PROC_VMSTAT:
     len = gen_vmstat(buf, BUFSIZE);
+    break;
+  case PROC_PID_MAX:
+    len = gen_pid_max(buf, BUFSIZE);
     break;
   default:
     return -1;

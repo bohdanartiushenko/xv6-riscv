@@ -23,13 +23,19 @@ main(void)
   dup(0); // stdout
   dup(0); // stderr
 
+  printf("init /proc\n");
+
   mkdir("proc");
   mknod("proc/interrupts", PROCFS, 0);
   mknod("proc/meminfo", PROCFS, 1);
   mknod("proc/stat", PROCFS, 2);
   mknod("proc/cpuinfo", PROCFS, 3);
   mknod("proc/vmstat", PROCFS, 4);
+  mkdir("proc/sys");
+  mkdir("proc/sys/kernel");
+  mknod("proc/sys/kernel/pid_max", PROCFS, 5);
 
+  printf("init devices\n");
   mkdir("dev");
   mknod("dev/random", RANDOM, 0);
   mknod("dev/null", DEVNULL, 0);

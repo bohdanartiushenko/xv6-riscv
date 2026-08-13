@@ -116,13 +116,14 @@ $U/usr/local/bin/_%: $U/usr/local/bin/%.c $(ULIB)
 
 $U/usr/local/bin/_%: $U/usr/local/bin/%.rs $(ULIB)
 	rustc --target riscv64gc-unknown-none-elf --edition 2021 \
-		-C opt-level=s -C no-redzone=yes \
+		-C opt-level=s -C no-redzone=yes -C debuginfo=0 \
 		-C linker=$(LD) \
 		-C link-arg=--defsym -C link-arg=puts=printf \
 		-C link-arg=-z -C link-arg=max-page-size=4096 \
 		-C link-arg=-T -C link-arg=$U/user.ld \
 		-C link-arg=$U/ulib.o -C link-arg=$U/usys.o -C link-arg=$U/printf.o -C link-arg=$U/umalloc.o \
 		-o $@ $<
+	$(OBJCOPY) --strip-all $@
 
 fs.img: mkfs/mkfs mkfs/mkfs-usrlocal README $(UPROGS) $(USRLOCAL_CBIN) $(RUST_BIN)
 	mkfs/mkfs fs.img README $(UPROGS)
