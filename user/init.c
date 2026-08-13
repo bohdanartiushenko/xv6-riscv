@@ -41,6 +41,16 @@ main(void)
   mknod("dev/null", DEVNULL, 0);
   mknod("dev/ram0", RAMDISK, 0);
 
+  mkdir("etc");
+  int fd = open("etc/os-release", O_RDWR | O_CREATE | O_TRUNC);
+  if (fd >= 0) {
+    write(fd, "NAME=xv6\n", 9);
+    write(fd, "ID=xv6\n", 7);
+    write(fd, "VERSION_ID=1\n", 13);
+    write(fd, "PRETTY_NAME=\"xv6 (RISC-V)\"\n", 27);
+    close(fd);
+  }
+
   for (;;) {
     printf("init: starting sh\n");
     pid = fork();
