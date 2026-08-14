@@ -59,3 +59,5 @@ entry("sendto");
 entry("recvfrom");
 entry("lseek");
 entry("stat");
+entry("signal");
+entry("sigreturn");

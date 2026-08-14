@@ -37,3 +37,5 @@
 #define SYS_beep   101
 #define SYS_lseek  26
 #define SYS_stat   27
+#define SYS_signal    104
+#define SYS_sigreturn 105

@@ -90,10 +90,13 @@ sys_pause(void)
 uint64
 sys_kill(void)
 {
-  int pid;
+  int pid, sig;
 
   argint(0, &pid);
-  return kkill(pid);
+  argint(1, &sig);
+  if (sig < 1 || sig >= NSIG)
+    sig = SIGKILL;
+  return kkill(pid, sig);
 }
 
 // return how many clock tick interrupts have occurred

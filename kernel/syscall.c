@@ -119,6 +119,8 @@ extern uint64 sys_sendto(void);
 extern uint64 sys_recvfrom(void);
 extern uint64 sys_lseek(void);
 extern uint64 sys_stat(void);
+extern uint64 sys_signal(void);
+extern uint64 sys_sigreturn(void);
 
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
@@ -162,6 +164,8 @@ static uint64 (*syscalls[])(void) = {
   [SYS_bind]    sys_bind,
   [SYS_sendto]  sys_sendto,
   [SYS_recvfrom] sys_recvfrom,
+  [SYS_signal]   sys_signal,
+  [SYS_sigreturn] sys_sigreturn,
   // clang-format on
 };
 

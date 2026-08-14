@@ -179,6 +179,12 @@ freeproc(struct proc *p)
   p->chan = 0;
   p->killed = 0;
   p->xstate = 0;
+  if (p->sig_saved)
+    kfree((void *)p->sig_saved);
+  p->sig_saved = 0;
+  p->sig_pending = 0;
+  for (int i = 0; i < NSIG; i++)
+    p->sig_handler[i] = 0;
   p->state = UNUSED;
 }
 
@@ -650,16 +656,15 @@ wakeup(void *chan)
 // The victim won't exit until it tries to return
 // to user space (see usertrap() in trap.c).
 int
-kkill(int pid)
+kkill(int pid, int sig)
 {
   struct proc *p;
 
   for (p = proc; p < &proc[NPROC]; p++) {
     acquire(&p->lock);
     if (p->pid == pid) {
-      p->killed = 1;
+      sigdeliver(p, sig);
       if (p->state == SLEEPING) {
-        // Wake process from sleep().
         p->state = RUNNABLE;
       }
       release(&p->lock);

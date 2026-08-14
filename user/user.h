@@ -10,7 +10,7 @@ int pipe(int *);
 int write(int, const void *, int);
 int read(int, void *, int);
 int close(int);
-int kill(int);
+int kill(int, int);
 int exec(const char *, char **, char **);
 int open(const char *, int);
 int mknod(const char *, short, short);
@@ -44,6 +44,8 @@ int socket(void);
 int bind(int, const char *);
 int sendto(int, const void *, int, const char *);
 int recvfrom(int, void *, int);
+int signal(int, void (*)(int));
+int sigreturn(void);
 
 // ulib.c
 int stat(const char *, struct stat *);

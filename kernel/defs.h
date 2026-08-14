@@ -101,7 +101,7 @@ int             growproc(int);
 void            proc_mapstacks(pagetable_t);
 pagetable_t     proc_pagetable(struct proc *);
 void            proc_freepagetable(pagetable_t, uint64);
-int             kkill(int);
+int             kkill(int, int);
 int             killed(struct proc*);
 void            setkilled(struct proc*);
 struct cpu*     mycpu(void);
@@ -195,6 +195,10 @@ void            plic_complete(int);
 
 // proc_fs.c
 void            procfsinit(void);
+
+// signal.c
+void            sigdeliver(struct proc *, int);
+int             sig_check(struct proc *);
 
 // rtc.c
 uint64          rtc_time(void);

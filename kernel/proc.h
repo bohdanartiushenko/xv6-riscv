@@ -1,3 +1,5 @@
+#include "signal.h"
+
 // Saved registers for kernel context switches.
 struct context {
   uint64 ra;
@@ -119,4 +121,9 @@ struct proc {
   struct inode *cwd;           // Current directory
   char name[16];               // Process name (debugging)
   int is_thread;               // 1 if this is a thread (shares pagetable)
+
+  // Signal handling
+  uint32 sig_pending;          // Bitmask of pending signals
+  uint64 sig_handler[NSIG];   // Per-signal handlers (0=default, 1=ignore)
+  struct trapframe *sig_saved; // Saved trapframe during signal delivery
 };
