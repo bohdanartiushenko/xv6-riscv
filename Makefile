@@ -51,6 +51,17 @@ CFLAGS += -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf
 CFLAGS += -I. -I$K
 CFLAGS += $(shell $(CC) -fno-stack-protector -E -x c /dev/null >/dev/null 2>&1 && echo -fno-stack-protector)
 
+# Scheduler policy: round-robin (default), random, or highest-pid-first.
+# Use "make qemu RANDOM_RUNNER=1" to pick a runnable process at random.
+ifdef RANDOM_RUNNER
+CFLAGS += -DRANDOM_RUNNER
+endif
+
+# Use "make qemu PID_RUNNER=1" for the deterministic highest-pid-first policy.
+ifdef PID_RUNNER
+CFLAGS += -DPID_RUNNER
+endif
+
 # Disable PIE when possible (for Ubuntu 16.10 toolchain)
 ifneq ($(shell $(CC) -dumpspecs 2>/dev/null | grep -e '[^f]no-pie'),)
 CFLAGS += -fno-pie -no-pie
