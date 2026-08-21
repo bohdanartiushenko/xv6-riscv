@@ -67,7 +67,7 @@ main(void)
     for (;;) {
       // this call to wait() returns if the shell exits,
       // or if a parentless process exits.
-      wpid = wait((int *)0);
+      wpid = wait(0);
       if (wpid == pid) {
         // the shell exited; restart it.
         break;

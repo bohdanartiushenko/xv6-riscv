@@ -2,17 +2,16 @@
 #include "kernel/pstat.h"
 #include "user/user.h"
 
-static char *
+static const char *
 statename(int state)
 {
-  switch (state) {
-  case 1: return "used";
-  case 2: return "sleep";
-  case 3: return "ready";
-  case 4: return "run";
-  case 5: return "zombie";
-  default: return "???";
-  }
+  static const char *const names[] = {
+    "???", "used", "sleep", "ready", "run", "zombie",
+  };
+
+  if (state < 1 || state >= (int)(sizeof(names) / sizeof(names[0])))
+    return names[0];
+  return names[state];
 }
 
 int

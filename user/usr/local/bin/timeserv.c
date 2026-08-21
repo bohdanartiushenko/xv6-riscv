@@ -3,7 +3,7 @@
 #include "user/user.h"
 #include "kernel/fcntl.h"
 
-#define FIFO_PATH "/time_fifo"
+static constexpr char FIFO_PATH[] = "/time_fifo";
 
 int
 main(int argc, char *argv[])

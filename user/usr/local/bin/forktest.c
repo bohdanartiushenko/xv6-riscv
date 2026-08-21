@@ -5,7 +5,7 @@
 #include "kernel/stat.h"
 #include "user/user.h"
 
-#define N 1000
+constexpr int N = 1000;
 
 void
 print(const char *s)
@@ -16,12 +16,12 @@ print(const char *s)
 void
 forktest(void)
 {
-  int n, pid;
+  int n;
 
   print("fork test\n");
 
   for (n = 0; n < N; n++) {
-    pid = fork();
+    int pid = fork();
     if (pid < 0)
       break;
     if (pid == 0)

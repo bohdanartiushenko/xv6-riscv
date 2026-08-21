@@ -5,26 +5,23 @@
 #include "kernel/fcntl.h"
 
 // Parsed command representation
-#define EXEC  1
-#define REDIR 2
-#define PIPE  3
-#define LIST  4
-#define BACK  5
+enum cmdtype { EXEC = 1, REDIR, PIPE, LIST, BACK };
 
-#define MAXARGS 10
+constexpr
+int MAXARGS = 10;
 
 struct cmd {
-  int type;
+  enum cmdtype type;
 };
 
 struct execcmd {
-  int type;
+  enum cmdtype type;
   char *argv[MAXARGS];
   char *eargv[MAXARGS];
 };
 
 struct redircmd {
-  int type;
+  enum cmdtype type;
   struct cmd *cmd;
   char *file;
   char *efile;
@@ -33,26 +30,26 @@ struct redircmd {
 };
 
 struct pipecmd {
-  int type;
+  enum cmdtype type;
   struct cmd *left;
   struct cmd *right;
 };
 
 struct listcmd {
-  int type;
+  enum cmdtype type;
   struct cmd *left;
   struct cmd *right;
 };
 
 struct backcmd {
-  int type;
+  enum cmdtype type;
   struct cmd *cmd;
 };
 
 int fork1(void); // Fork but panics on failure.
-void panic(char *);
+[[noreturn]] void panic(char *);
 struct cmd *parsecmd(char *);
-void runcmd(struct cmd *) __attribute__((noreturn));
+[[noreturn]] void runcmd(struct cmd *);
 
 // Execute cmd.  Never returns.
 void
@@ -65,7 +62,7 @@ runcmd(struct cmd *cmd)
   struct pipecmd *pcmd;
   struct redircmd *rcmd;
 
-  if (cmd == 0)
+  if (!cmd)
     exit(1);
 
   switch (cmd->type) {
@@ -74,7 +71,7 @@ runcmd(struct cmd *cmd)
 
   case EXEC:
     ecmd = (struct execcmd *)cmd;
-    if (ecmd->argv[0] == 0)
+    if (!ecmd->argv[0])
       exit(1);
     extern char *environ[];
     exec(ecmd->argv[0], ecmd->argv, environ);

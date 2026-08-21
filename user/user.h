@@ -4,7 +4,7 @@ struct stat;
 
 // system calls
 int fork(void);
-int exit(int) __attribute__((noreturn));
+[[noreturn]] void exit(int);
 int wait(int *);
 int pipe(int *);
 int write(int, const void *, int);
@@ -67,8 +67,8 @@ char *getenv(const char *);
 int setenv(const char *, const char *);
 
 // printf.c
-void fprintf(int, const char *, ...) __attribute__((format(printf, 2, 3)));
-void printf(const char *, ...) __attribute__((format(printf, 1, 2)));
+void fprintf(int, const char *, ...) [[gnu::format(printf, 2, 3)]];
+void printf(const char *, ...) [[gnu::format(printf, 1, 2)]];
 
 // umalloc.c
 void *malloc(uint);

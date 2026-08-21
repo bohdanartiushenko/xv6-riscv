@@ -7,7 +7,7 @@
 #include "kernel/types.h"
 #include "user/user.h"
 
-#define NKIDS 8
+constexpr int NKIDS = 8;
 
 int
 main(int argc, char *argv[])

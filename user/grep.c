@@ -11,15 +11,14 @@ int match(char *, char *);
 void
 grep(char *pattern, int fd)
 {
-  int n, m;
+  int n, m = 0;
   char *p, *q;
 
-  m = 0;
   while ((n = read(fd, buf + m, sizeof(buf) - m - 1)) > 0) {
     m += n;
     buf[m] = '\0';
     p = buf;
-    while ((q = strchr(p, '\n')) != 0) {
+    while ((q = strchr(p, '\n'))) {
       *q = 0;
       if (match(pattern, p)) {
         *q = '\n';

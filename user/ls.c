@@ -76,13 +76,11 @@ ls(char *path)
 int
 main(int argc, char *argv[])
 {
-  int i;
-
   if (argc < 2) {
     ls(".");
     exit(0);
   }
-  for (i = 1; i < argc; i++)
+  for (int i = 1; i < argc; i++)
     ls(argv[i]);
   exit(0);
 }

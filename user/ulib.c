@@ -169,7 +169,7 @@ int
 thread_create(void (*fn)(void *), void *arg)
 {
   char *stack = sbrk(THREAD_STACK_SIZE);
-  if (stack == (char *)-1)
+  if (stack == SBRK_ERROR)
     return -1;
   void **info = (void **)(stack);
   info[0] = (void *)fn;
