@@ -9,19 +9,19 @@
 
 #define R(r) ((volatile uint32 *)(VIRTIO1 + (r)))
 
-#define VIRTIO_SND_D_OUTPUT 0
+#define VIRTIO_SND_D_OUTPUT         0
 #define VIRTIO_SND_R_PCM_SET_PARAMS 0x0101
 #define VIRTIO_SND_R_PCM_PREPARE    0x0102
 #define VIRTIO_SND_R_PCM_START      0x0104
 #define VIRTIO_SND_R_PCM_STOP       0x0105
 
-#define VIRTIO_SND_PCM_FMT_S16 5
+#define VIRTIO_SND_PCM_FMT_S16    5
 #define VIRTIO_SND_PCM_RATE_44100 6
 
-#define CTL_Q  0
-#define EVT_Q  1
-#define TX_Q   2
-#define RX_Q   3
+#define CTL_Q 0
+#define EVT_Q 1
+#define TX_Q  2
+#define RX_Q  3
 
 #define SND_NUM 8
 
@@ -86,9 +86,9 @@ static struct {
   int ready;
 } snd;
 
-#define SAMPLE_RATE 44100
+#define SAMPLE_RATE  44100
 #define NUM_CHANNELS 2
-#define BEEP_FRAMES (SAMPLE_RATE / 2)
+#define BEEP_FRAMES  (SAMPLE_RATE / 2)
 static short beep_buf[BEEP_FRAMES * NUM_CHANNELS];
 
 static void
@@ -105,7 +105,8 @@ gen_sine(int freq)
 }
 
 static void
-init_queue(int qn, struct virtq_desc **desc, struct virtq_avail **avail, struct virtq_used **used)
+init_queue(int qn, struct virtq_desc **desc, struct virtq_avail **avail,
+           struct virtq_used **used)
 {
   *R(VIRTIO_MMIO_QUEUE_SEL) = qn;
   if (*R(VIRTIO_MMIO_QUEUE_READY))

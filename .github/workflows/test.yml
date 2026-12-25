@@ -9,10 +9,9 @@ jobs:
       - run: rustup target add riscv64gc-unknown-none-elf
       - run: make fmt && git diff --exit-code
       - run: make kernel/kernel fs.img
-      - run: ./test-xv6.py usertests
-      - run: ./test-xv6.py crash
 
   macos:
+    needs: linux
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7

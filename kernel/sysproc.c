@@ -134,8 +134,8 @@ sys_getprocs(void)
       ps.state = p->state;
       ps.sz = p->sz;
       safestrcpy(ps.name, p->name, sizeof(ps.name));
-      if (copyout(myproc()->pagetable, addr + count * sizeof(ps),
-                  (char *)&ps, sizeof(ps)) < 0) {
+      if (copyout(myproc()->pagetable, addr + count * sizeof(ps), (char *)&ps,
+                  sizeof(ps)) < 0) {
         release(&p->lock);
         return -1;
       }

@@ -124,6 +124,6 @@ struct proc {
 
   // Signal handling
   uint32 sig_pending;          // Bitmask of pending signals
-  uint64 sig_handler[NSIG];   // Per-signal handlers (0=default, 1=ignore)
+  uint64 sig_handler[NSIG];    // Per-signal handlers (0=default, 1=ignore)
   struct trapframe *sig_saved; // Saved trapframe during signal delivery
 };

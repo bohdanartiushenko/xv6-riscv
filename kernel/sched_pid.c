@@ -27,7 +27,7 @@ sched_pick(void)
     if (p->state == RUNNABLE && (best == 0 || p->pid > best->pid)) {
       if (best)
         release(&best->lock);
-      best = p;               // keep its lock held
+      best = p; // keep its lock held
       continue;
     }
     release(&p->lock);

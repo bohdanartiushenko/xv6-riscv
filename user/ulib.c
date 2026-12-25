@@ -5,7 +5,7 @@
 #include "kernel/vm.h"
 #include "user/user.h"
 
-#define ENV_MAX 32
+#define ENV_MAX   32
 #define ENV_BUFSZ 1024
 char *environ[ENV_MAX + 1];
 static char env_buf[ENV_BUFSZ];
@@ -89,7 +89,6 @@ gets(char *buf, int max)
   buf[i] = '\0';
   return buf;
 }
-
 
 int
 atoi(const char *s)

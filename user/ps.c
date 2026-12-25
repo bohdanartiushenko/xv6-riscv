@@ -26,10 +26,8 @@ main(int argc, char *argv[])
 
   printf("PID\tPPID\tSTATE\tSIZE\tNAME\n");
   for (int i = 0; i < n; i++) {
-    printf("%d\t%d\t%s\t%d\t%s\n",
-           procs[i].pid, procs[i].ppid,
-           statename(procs[i].state),
-           (int)procs[i].sz, procs[i].name);
+    printf("%d\t%d\t%s\t%d\t%s\n", procs[i].pid, procs[i].ppid,
+           statename(procs[i].state), (int)procs[i].sz, procs[i].name);
   }
   exit(0);
 }

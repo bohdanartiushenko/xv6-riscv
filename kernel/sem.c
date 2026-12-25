@@ -5,7 +5,7 @@
 #include "spinlock.h"
 #include "proc.h"
 
-#define NSEM 16
+#define NSEM         16
 #define SEM_NAME_MAX 16
 
 struct sem {

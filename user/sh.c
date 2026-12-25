@@ -7,8 +7,7 @@
 // Parsed command representation
 enum cmdtype { EXEC = 1, REDIR, PIPE, LIST, BACK };
 
-constexpr
-int MAXARGS = 10;
+constexpr int MAXARGS = 10;
 
 struct cmd {
   enum cmdtype type;

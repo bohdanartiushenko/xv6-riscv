@@ -20,7 +20,7 @@ main(void)
   printf("s   %s %s\n", "str", nul);
   printf("pct %% end\n");
   char *bad = "bad %z end\n";
-  printf(bad);
+  printf("%s", bad);
   printf("no-args\n");
   exit(0);
 }

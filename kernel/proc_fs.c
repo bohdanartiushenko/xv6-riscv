@@ -15,7 +15,7 @@
 #define PROC_CPUINFO    3
 #define PROC_VMSTAT     4
 #define PROC_PID_MAX    5
-#define BUFSIZE 2048
+#define BUFSIZE         2048
 
 extern struct proc proc[NPROC];
 extern uint ticks;
@@ -62,7 +62,10 @@ bputd(char *buf, int pos, int max, int x, int width)
   char tmp[12];
   int i = 0;
   int neg = 0;
-  if (x < 0) { neg = 1; x = -x; }
+  if (x < 0) {
+    neg = 1;
+    x = -x;
+  }
   if (x == 0)
     tmp[i++] = '0';
   else
@@ -70,7 +73,8 @@ bputd(char *buf, int pos, int max, int x, int width)
       tmp[i++] = '0' + (x % 10);
       x /= 10;
     }
-  if (neg) tmp[i++] = '-';
+  if (neg)
+    tmp[i++] = '-';
   int pad = width - i;
   while (pad-- > 0)
     pos = bputc(buf, pos, max, ' ');
@@ -103,9 +107,15 @@ gen_interrupts(char *buf, int max)
 
     char *name;
     switch (irq) {
-    case VIRTIO0_IRQ: name = "virtio-blk"; break;
-    case UART0_IRQ:   name = "serial";     break;
-    default:          name = "???";        break;
+    case VIRTIO0_IRQ:
+      name = "virtio-blk";
+      break;
+    case UART0_IRQ:
+      name = "serial";
+      break;
+    default:
+      name = "???";
+      break;
     }
 
     pos = bputd(buf, pos, max, irq, 3);

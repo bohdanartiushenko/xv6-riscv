@@ -5,7 +5,7 @@
 #include "spinlock.h"
 #include "proc.h"
 
-#define NSOCK    8
+#define NSOCK        8
 #define SOCK_NAMELEN 32
 #define SOCK_MSGMAX  512
 #define SOCK_QLEN    4

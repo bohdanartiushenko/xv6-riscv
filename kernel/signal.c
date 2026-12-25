@@ -89,8 +89,8 @@ sig_check(struct proc *p)
 
     // Set up registers for signal handler call
     p->trapframe->epc = handler;
-    p->trapframe->a0 = sig;       // first argument: signal number
-    p->trapframe->ra = retaddr;   // return to sigreturn code
+    p->trapframe->a0 = sig;     // first argument: signal number
+    p->trapframe->ra = retaddr; // return to sigreturn code
     p->trapframe->sp = sp;
 
     return 1;
